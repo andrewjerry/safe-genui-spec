@@ -1,0 +1,28 @@
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.ovpn
+*.tfstate
+*.tfstate.*
+.dev.vars
+.sesskey
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.wrangler/
+*.tsbuildinfo
