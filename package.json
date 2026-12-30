@@ -1,6 +1,6 @@
 {
   "name": "safe-genui-spec",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Schema- and JSONata-constrained generative UI sandbox preventing XSS and arbitrary markup from LLM outputs.",
   "license": "Apache-2.0",
   "type": "module",
