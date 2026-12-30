@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a defect in safe-genui-spec
+labels: ["bug"]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal spec, data, or code snippet that triggers the issue
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Runtime and OS version
+      placeholder: Node 22.x, macOS 15 / Ubuntu 24.04
+    validations:
+      required: true

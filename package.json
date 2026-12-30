@@ -1,0 +1,73 @@
+{
+  "name": "safe-genui-spec",
+  "version": "0.0.0",
+  "description": "Schema- and JSONata-constrained generative UI sandbox preventing XSS and arbitrary markup from LLM outputs.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit && node scripts/check-hygiene.mjs",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js",
+    "quickstart": "npm run build && node examples/quickstart.mjs",
+    "prepublishOnly": "npm run build && npm test && npm run quickstart"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewjerry/safe-genui-spec.git"
+  },
+  "homepage": "https://github.com/andrewjerry/safe-genui-spec#readme",
+  "bugs": {
+    "url": "https://github.com/andrewjerry/safe-genui-spec/issues"
+  },
+  "keywords": [
+    "generative-ui",
+    "jsonata",
+    "ajv",
+    "json-schema",
+    "xss",
+    "sandbox",
+    "llm",
+    "security",
+    "react"
+  ],
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "jsonata": "^2.2.1"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

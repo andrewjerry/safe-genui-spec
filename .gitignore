@@ -23,6 +23,7 @@ node_modules/
 dist/
 build/
 coverage/
+.test-dist/
 .turbo/
 .wrangler/
 *.tsbuildinfo
