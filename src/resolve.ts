@@ -17,7 +17,7 @@ import {
   type SpecChild,
   type SpecNode,
 } from "./spec.js";
-import { jsonataMessage } from "./validate.js";
+import { inspectJsonataAst, jsonataMessage } from "./validate.js";
 
 /** A fully resolved, literal component tree ready for rendering. */
 export type ResolvedNode = {
@@ -61,7 +61,24 @@ async function evaluate(
       `Expression length ${expr.length} exceeds maxExpressionLength (${limits.maxExpressionLength})`,
     );
   }
-  return jsonata(expr).evaluate(scope.data, scope.bindings);
+  const compiled = jsonata(expr);
+  const astError = inspectJsonataAst(compiled.ast(), limits);
+  if (astError) {
+    throw new Error(astError);
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`JSONata expression timed out after ${limits.expressionTimeoutMs}ms`));
+    }, limits.expressionTimeoutMs);
+  });
+
+  try {
+    return await Promise.race([compiled.evaluate(scope.data, scope.bindings), timeoutPromise]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 function validateResolvedProps(

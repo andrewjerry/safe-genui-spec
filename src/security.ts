@@ -8,6 +8,8 @@ export type ValidationLimits = {
   maxNodes: number;
   maxEachItems: number;
   maxExpressionLength: number;
+  maxAstNodes: number;
+  expressionTimeoutMs: number;
 };
 
 export type ResolveLimits = ValidationLimits;
@@ -17,6 +19,8 @@ export const DEFAULT_VALIDATION_LIMITS: Readonly<ValidationLimits> = Object.free
   maxNodes: 500,
   maxEachItems: 200,
   maxExpressionLength: 1024,
+  maxAstNodes: 200,
+  expressionTimeoutMs: 250,
 });
 
 export const DEFAULT_RESOLVE_LIMITS: Readonly<ResolveLimits> = DEFAULT_VALIDATION_LIMITS;
@@ -78,7 +82,12 @@ export function isSafeUrl(value: unknown): boolean {
   if (normalized.length === 0) return false;
 
   if (normalized.startsWith("/")) {
-    return !normalized.startsWith("//");
+    if (/^\/[/\\]/.test(normalized)) return false;
+    try {
+      return new URL(normalized, "https://safe.invalid").origin === "https://safe.invalid";
+    } catch {
+      return false;
+    }
   }
 
   let parsed: URL;
@@ -115,5 +124,8 @@ export function resolveLimits(
     maxEachItems: overrides?.maxEachItems ?? DEFAULT_VALIDATION_LIMITS.maxEachItems,
     maxExpressionLength:
       overrides?.maxExpressionLength ?? DEFAULT_VALIDATION_LIMITS.maxExpressionLength,
+    maxAstNodes: overrides?.maxAstNodes ?? DEFAULT_VALIDATION_LIMITS.maxAstNodes,
+    expressionTimeoutMs:
+      overrides?.expressionTimeoutMs ?? DEFAULT_VALIDATION_LIMITS.expressionTimeoutMs,
   };
 }

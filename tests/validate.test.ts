@@ -321,4 +321,56 @@ describe("validateViewSpec", () => {
     );
     assert.equal(nodeIssues.some((i) => i.keyword === "maxNodes"), true);
   });
+
+  it("rejects backslash-prefixed relative URLs in isSafeUrl and Link.href", () => {
+    assert.equal(isSafeUrl("/\\evil.com"), false);
+    assert.equal(isSafeUrl("/\\/evil.com"), false);
+    assert.equal(isSafeUrl("/docs/getting-started"), true);
+
+    for (const href of ["/\\evil.com", "/\\/evil.com"]) {
+      const issues = validateViewSpec({
+        title: "Backslash link",
+        tree: { component: "Link", props: { label: "Click", href } },
+      });
+      assert.equal(issues.some((i) => i.keyword === "safeUrl"), true);
+    }
+  });
+
+  it("rejects $eval, lambdas, oversized/dynamic ranges, and excessive AST nodes", () => {
+    const evalIssues = validateViewSpec({
+      title: "Eval",
+      tree: { component: "Text", props: { text: { $bind: '$eval("1+1")' } } },
+    });
+    assert.equal(evalIssues.some((i) => i.keyword === "unsafeExpression"), true);
+
+    const lambdaIssues = validateViewSpec({
+      title: "Lambda",
+      tree: {
+        component: "Text",
+        props: { text: { $bind: "($f := function($n){$f($n)}; $f(1))" } },
+      },
+    });
+    assert.equal(lambdaIssues.some((i) => i.keyword === "unsafeExpression"), true);
+
+    const rangeIssues = validateViewSpec({
+      title: "Range",
+      tree: { component: "Text", props: { text: { $bind: "[1..100000]" } } },
+    });
+    assert.equal(rangeIssues.some((i) => i.keyword === "unsafeExpression"), true);
+
+    const dynRangeIssues = validateViewSpec({
+      title: "Dynamic range",
+      tree: { component: "Text", props: { text: { $bind: "[1..n]" } } },
+    });
+    assert.equal(dynRangeIssues.some((i) => i.keyword === "unsafeExpression"), true);
+
+    const astIssues = validateViewSpec(
+      {
+        title: "Huge AST",
+        tree: { component: "Text", props: { text: { $bind: "1+1+1+1+1+1+1+1" } } },
+      },
+      { limits: { maxAstNodes: 5 } },
+    );
+    assert.equal(astIssues.some((i) => i.keyword === "unsafeExpression"), true);
+  });
 });

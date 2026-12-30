@@ -148,4 +148,27 @@ describe("resolveTree", () => {
     assert.equal(longExpr.component, "__error");
     assert.match(longExpr.error ?? "", /maxExpressionLength/);
   });
+
+  it("rejects $eval, recursive lambdas, and oversized ranges during resolution", async () => {
+    const evalNode = await resolveTree(
+      { component: "Text", props: { text: { $bind: '$eval("1+1")' } } },
+      {},
+    );
+    assert.equal(evalNode.component, "__error");
+    assert.match(evalNode.error ?? "", /eval/i);
+
+    const lambdaNode = await resolveTree(
+      { component: "Text", props: { text: { $bind: "($f := function($n){$f($n)}; $f(1))" } } },
+      {},
+    );
+    assert.equal(lambdaNode.component, "__error");
+    assert.match(lambdaNode.error ?? "", /lambda/i);
+
+    const rangeNode = await resolveTree(
+      { component: "Text", props: { text: { $bind: "[1..100000]" } } },
+      {},
+    );
+    assert.equal(rangeNode.component, "__error");
+    assert.match(rangeNode.error ?? "", /maxEachItems/i);
+  });
 });

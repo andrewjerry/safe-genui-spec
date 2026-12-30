@@ -35,6 +35,88 @@ export function jsonataMessage(err: unknown): string {
   return typeof message === "string" ? message : String(err);
 }
 
+function extractStaticNumber(node: unknown): number | null {
+  if (!node || typeof node !== "object") return null;
+  const n = node as Record<string, unknown>;
+  if (n.type === "number" && typeof n.value === "number" && Number.isFinite(n.value)) {
+    return n.value;
+  }
+  if (n.type === "unary" && n.value === "-") {
+    const inner = extractStaticNumber(n.expression);
+    return inner !== null ? -inner : null;
+  }
+  return null;
+}
+
+/**
+ * Statically inspect a compiled JSONata AST to reject dangerous or unbounded constructs:
+ * - `$eval` calls or references
+ * - `lambda` / function definitions (prevents recursive CPU DoS)
+ * - numeric range (`..`) expressions with dynamic bounds or exceeding `maxEachItems`
+ * - AST node counts exceeding `maxAstNodes`
+ *
+ * Returns an error message string if rejected, or null if safe.
+ */
+export function inspectJsonataAst(ast: unknown, limits: ValidationLimits): string | null {
+  let nodeCount = 0;
+
+  const visit = (node: unknown): string | null => {
+    if (!node || typeof node !== "object") return null;
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        const err = visit(item);
+        if (err) return err;
+      }
+      return null;
+    }
+
+    nodeCount += 1;
+    if (nodeCount > limits.maxAstNodes) {
+      return `JSONata AST node count exceeds maxAstNodes (${limits.maxAstNodes})`;
+    }
+
+    const n = node as Record<string, unknown>;
+
+    if (n.type === "lambda") {
+      return "JSONata lambda/function definitions are forbidden";
+    }
+
+    if (n.type === "variable" && n.value === "eval") {
+      return "JSONata $eval is forbidden";
+    }
+
+    if (n.type === "function") {
+      const proc = n.procedure as Record<string, unknown> | undefined;
+      if (proc && proc.type === "variable" && proc.value === "eval") {
+        return "JSONata $eval calls are forbidden";
+      }
+    }
+
+    if (n.type === "binary" && n.value === "..") {
+      const start = extractStaticNumber(n.lhs);
+      const end = extractStaticNumber(n.rhs);
+      if (start === null || end === null) {
+        return "JSONata range operator (..) with dynamic bounds is forbidden";
+      }
+      const size = Math.abs(end - start) + 1;
+      if (size > limits.maxEachItems) {
+        return `JSONata range size ${size} exceeds maxEachItems (${limits.maxEachItems})`;
+      }
+    }
+
+    for (const value of Object.values(n)) {
+      if (value && typeof value === "object") {
+        const err = visit(value);
+        if (err) return err;
+      }
+    }
+
+    return null;
+  };
+
+  return visit(ast);
+}
+
 /**
  * Validate a view-spec envelope and recursively validate its component tree
  * against the allowlisted catalog and security limits.
@@ -94,7 +176,16 @@ function checkExpression(
     return;
   }
   try {
-    jsonata(expr);
+    const compiled = jsonata(expr);
+    const astError = inspectJsonataAst(compiled.ast(), limits);
+    if (astError) {
+      issues.push({
+        path,
+        message: astError,
+        keyword: "unsafeExpression",
+        params: { expression: expr },
+      });
+    }
   } catch (err) {
     issues.push({
       path,
