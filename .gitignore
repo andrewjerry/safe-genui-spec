@@ -27,3 +27,7 @@ coverage/
 .turbo/
 .wrangler/
 *.tsbuildinfo
+
+# Interactive demo
+demo/dist/
+demo/node_modules/

@@ -43,6 +43,9 @@ jobs:
       - name: Run quickstart
         run: npm run quickstart
 
+      - name: Build demo
+        run: npm --prefix demo ci && npm --prefix demo run build
+
   secret-scan:
     runs-on: ubuntu-latest
     steps:

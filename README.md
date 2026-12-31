@@ -7,6 +7,8 @@
 
 Schema- and JSONata-constrained generative UI sandbox. It validates and resolves declarative component specs from LLM output without allowing raw HTML, inline CSS, event handlers, or unsafe URLs.
 
+Try it in the browser with the [interactive "Try to XSS Me" sandbox](https://andrewjerry.github.io/safe-genui-spec/), which runs validation and JSONata resolution inside a Web Worker with a 500ms termination watchdog.
+
 ## Quickstart
 
 ```sh

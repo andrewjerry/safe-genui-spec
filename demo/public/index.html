@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Try to XSS Me | safe-genui-spec</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <footer class="csp-footer">
+      <p>
+        CSP note: <code>'unsafe-eval'</code> is solely for Ajv Draft 2020-12 schema compilation inside the isolated Web Worker, while user JSONata expressions are AST-guarded and hard-terminated after 500ms.
+      </p>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
