@@ -1,0 +1,28 @@
+{
+  "exceptions": [
+    {
+      "workflow": "publish.yml",
+      "job": "release-please",
+      "permissions": [
+        "contents",
+        "pull-requests"
+      ]
+    },
+    {
+      "workflow": "publish.yml",
+      "job": "publish",
+      "permissions": [
+        "id-token"
+      ]
+    },
+    {
+      "workflow": "pages.yml",
+      "job": "deploy",
+      "environment": "github-pages",
+      "permissions": [
+        "pages",
+        "id-token"
+      ]
+    }
+  ]
+}
