@@ -1,7 +1,7 @@
 # safe-genui-spec
 
 [![CI](https://github.com/andrewjerry/safe-genui-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/safe-genui-spec/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/andrewjerry/safe-genui-spec)](https://github.com/andrewjerry/safe-genui-spec/releases)
+[![npm](https://img.shields.io/npm/v/safe-genui-spec)](https://www.npmjs.com/package/safe-genui-spec)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](package.json)
 
@@ -59,6 +59,14 @@ Out of scope:
 - Hard process/OS-level CPU isolation for untrusted expressions. Run hostile workloads in a worker or isolate if you need hard preemption beyond `Promise.race` timeouts.
 
 ## Design Notes
+
+```mermaid
+flowchart LR
+  LLM["LLM JSON Spec"] --> Val["validateViewSpec (Ajv + JSONata AST guard)"]
+  Val --> Res["resolveTree (bounded JSONata + timeout)"]
+  Res --> Recheck["Post-resolution schema + isSafeUrl check"]
+  Recheck --> Render["SafeViewRenderer (allowlisted React components)"]
+```
 
 - **Own-property and prototype safety:** Catalog lookups, `$bind` prop validation, and React registry lookups use `Object.hasOwn`. Dangerous keys (`__proto__`, `constructor`, `prototype`, `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`) are rejected in both literal and `$bind` positions, and resolved props are assigned via `Object.defineProperty`.
 - **Two-stage URL and schema validation:** `isSafeUrl` strips ASCII control characters before checking schemes, allowing only `https:`, `http:`, `mailto:`, and single-slash relative `/` paths (rejecting `//` and `/\` bypasses and confirming relative URLs stay on the same origin). `resolveTree` re-validates resolved props after JSONata evaluation, and `SafeViewRenderer` re-checks `Link.href` as defense in depth.
