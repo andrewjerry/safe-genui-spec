@@ -1,106 +1,59 @@
 import {
+  isSpecNode,
   resolveTree,
   validateViewSpec,
   type ResolvedNode,
-  type SpecNode,
   type ValidationIssue,
 } from "../../dist/index.js";
 
-type EvalRequest = {
-  id: number;
-  specText: string;
-  dataText: string;
-};
-
-type EvalResponse = {
-  id: number;
-  issues: ValidationIssue[];
-  resolved: ResolvedNode | null;
-  parseError: string | null;
+export type EvalRequest = { specText: string; dataText: string };
+export type EvalResponse = {
   durationMs: number;
+  outcome:
+    | { stage: "input"; message: string }
+    | { stage: "validation"; issues: ValidationIssue[] }
+    | { stage: "resolution"; resolved: ResolvedNode };
 };
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-self.onmessage = async (event: MessageEvent<EvalRequest>) => {
-  const { id, specText, dataText } = event.data;
-  const started = performance.now();
-
+async function evaluate({ specText, dataText }: EvalRequest): Promise<EvalResponse["outcome"]> {
   let spec: unknown;
+  let data: unknown;
   try {
     spec = JSON.parse(specText);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    const response: EvalResponse = {
-      id,
-      issues: [],
-      resolved: null,
-      parseError: `Spec JSON parse error: ${message}`,
-      durationMs: performance.now() - started,
-    };
-    self.postMessage(response);
-    return;
+    return { stage: "input", message: `View spec: ${String(err)}` };
   }
-
-  let data: unknown;
   try {
     data = JSON.parse(dataText);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    const response: EvalResponse = {
-      id,
-      issues: [],
-      resolved: null,
-      parseError: `Data JSON parse error: ${message}`,
-      durationMs: performance.now() - started,
-    };
-    self.postMessage(response);
-    return;
+    return { stage: "input", message: `Data: ${String(err)}` };
+  }
+  if (!isObject(data)) {
+    return { stage: "input", message: "Data must be a JSON object." };
   }
 
-  if (!isPlainObject(data)) {
-    const response: EvalResponse = {
-      id,
-      issues: [],
-      resolved: null,
-      parseError: "Data JSON must be an object.",
-      durationMs: performance.now() - started,
-    };
-    self.postMessage(response);
-    return;
+  const issues = validateViewSpec(spec);
+  if (issues.length) return { stage: "validation", issues };
+  if (!isObject(spec) || !isSpecNode(spec.tree)) {
+    return { stage: "input", message: "Use a component node at the root of the view spec." };
   }
 
-  let issues: ValidationIssue[] = [];
-  let resolved: ResolvedNode | null = null;
-  let parseError: string | null = null;
+  return { stage: "resolution", resolved: await resolveTree(spec.tree, data) };
+}
 
+self.onmessage = async (event: MessageEvent<EvalRequest>) => {
+  const started = performance.now();
   try {
-    issues = validateViewSpec(spec);
+    const outcome = await evaluate(event.data);
+    self.postMessage({ outcome, durationMs: performance.now() - started } satisfies EvalResponse);
   } catch (err) {
-    parseError = `Validation error: ${err instanceof Error ? err.message : String(err)}`;
+    self.postMessage({
+      outcome: { stage: "input", message: String(err) },
+      durationMs: performance.now() - started,
+    } satisfies EvalResponse);
   }
-
-  if (isPlainObject(spec) && isPlainObject(spec.tree)) {
-    try {
-      resolved = await resolveTree(spec.tree as unknown as SpecNode, data);
-    } catch (err) {
-      resolved = {
-        component: "__error",
-        props: {},
-        children: [],
-        error: err instanceof Error ? err.message : String(err),
-      };
-    }
-  }
-
-  const response: EvalResponse = {
-    id,
-    issues,
-    resolved,
-    parseError,
-    durationMs: performance.now() - started,
-  };
-  self.postMessage(response);
 };

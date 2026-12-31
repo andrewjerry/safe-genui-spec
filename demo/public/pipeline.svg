@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 184" fill="none" stroke="#2026e6" stroke-width="1.6">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".85" fill="#2026e6" stroke="none"/>
+    </pattern>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 3 3 0" stroke-width="1"/>
+    </pattern>
+    <g id="plate">
+      <path d="M0 0 7 -6H109L102 0Z" fill="#f8f8f5"/>
+      <path d="M102 0 109 -6V109L102 115Z" fill="url(#hatch)"/>
+      <path d="M0 0H102V115H0Z" fill="#f8f8f5"/>
+    </g>
+    <path id="brace" d="M0 0Q-7 0 -7 7V12Q-7 19 -14 19Q-7 19 -7 26V31Q-7 38 0 38"/>
+  </defs>
+  <path d="M0 7H14M7 0V14M406 7H420M413 0V14M0 177H14M7 170V184M406 177H420M413 170V184" stroke="#111113" stroke-width="1"/>
+  <path d="M36 58H393M36 157H393M27 28H385M27 127H385M8 92H412" stroke-width="1" stroke-dasharray="3 4"/>
+  <g transform="matrix(1 .38 0 1 27 18)">
+    <use xlink:href="#plate"/>
+    <path d="M13 13H89V102H13Z" fill="url(#dots)" stroke="none"/>
+    <rect x="24" y="28" width="54" height="59" fill="#f8f8f5" stroke="none"/>
+    <g stroke-width="4">
+      <use xlink:href="#brace" x="46" y="38"/>
+      <use xlink:href="#brace" transform="translate(56 38) scale(-1 1)"/>
+    </g>
+  </g>
+  <g transform="matrix(1 .38 0 1 153 18)">
+    <use xlink:href="#plate"/>
+    <path d="M0 0H102V115H0Z" fill="#2026e6"/>
+    <path d="M51 27 75 36V54Q75 74 51 88Q27 74 27 54V36Z" stroke="#fff" stroke-width="3"/>
+    <path d="M39 55 48 64 64 46" stroke="#fff" stroke-width="4"/>
+  </g>
+  <g transform="matrix(1 .38 0 1 279 18)">
+    <use xlink:href="#plate"/>
+    <path d="M0 18H102"/>
+    <path d="M9 9H13M17 9H21M25 9H29" stroke-width="4"/>
+    <path d="M12 31H90V64H12Z" fill="url(#dots)"/>
+    <path d="M12 77H21V86H12ZM12 93H21V102H12Z" fill="#2026e6"/>
+    <path d="M29 81H88M29 97H66" stroke-width="3"/>
+  </g>
+</svg>

@@ -5,17 +5,76 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
     />
-    <title>Try to XSS Me | safe-genui-spec</title>
+    <meta name="theme-color" content="#f8f8f5" />
+    <meta
+      name="description"
+      content="Edit a JSON view spec and see which components, props, and URLs safe-genui-spec rejects before rendering in React."
+    />
+    <title>safe-genui-spec — Andrew Jerry</title>
+    <link rel="icon" href="./aj.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" href="./fonts/archivo.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="./fonts/plex-mono.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <footer class="csp-footer">
-      <p>
-        CSP note: <code>'unsafe-eval'</code> is solely for Ajv Draft 2020-12 schema compilation inside the isolated Web Worker, while user JSONata expressions are AST-guarded and hard-terminated after 500ms.
-      </p>
+    <a href="#main" class="skip">Skip to sandbox</a>
+    <header>
+      <a
+        href="https://andrewjerry.github.io/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Andrew Jerry home"
+        class="brand"
+      >
+        <img src="./aj.svg" width="55" height="33" alt="" />
+      </a>
+      <nav aria-label="Main">
+        <a href="https://andrewjerry.github.io/" target="_blank" rel="noopener noreferrer">
+          <svg
+            aria-hidden="true"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M20 12H4m8-8-8 8 8 8" />
+          </svg>
+          Portfolio
+        </a>
+        <a
+          href="https://github.com/andrewjerry/safe-genui-spec"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.26.8-.57v-2.24c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.95 0-1.31.47-2.39 1.24-3.23-.12-.31-.53-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.52 11.52 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.63-2.81 5.64-5.48 5.94.43.37.81 1.1.81 2.22v3.3c0 .32.22.68.82.57A12 12 0 0 0 12 .3Z"
+            />
+          </svg>
+          GitHub <span class="arrow" aria-hidden="true"></span>
+        </a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div>
+          <p class="mono eyebrow">Live demo</p>
+          <h1 translate="no">safe-genui-spec</h1>
+          <p class="lead">Edit a JSON spec or try an attack to see what reaches React.</p>
+        </div>
+        <img src="./pipeline.svg" width="420" height="184" alt="" />
+      </div>
+      <div id="root"></div>
+    </main>
+    <footer>
+      <span><code translate="no">SafeViewRenderer</code> runs in your browser.</span>
+      <a href="https://www.npmjs.com/package/safe-genui-spec" target="_blank" rel="noopener noreferrer">
+        npm <span class="arrow" aria-hidden="true"></span>
+      </a>
     </footer>
     <script type="module" src="./app.js"></script>
   </body>

@@ -46,8 +46,8 @@ await Promise.all([
   }),
 ]);
 
-for (const asset of ["index.html", "styles.css"]) {
-  fs.copyFileSync(path.join(publicDir, asset), path.join(distDir, asset));
+for (const asset of ["index.html", "styles.css", "aj.svg", "pipeline.svg", "fonts"]) {
+  fs.cpSync(path.join(publicDir, asset), path.join(distDir, asset), { recursive: true });
 }
 
 console.log(`Demo built to ${path.relative(repoRoot, distDir)}/`);
